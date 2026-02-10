@@ -32,6 +32,9 @@ dependencies {
     implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
     implementation "org.springframework.boot:spring-boot-starter-integration"
     implementation 'org.springframework.integration:spring-integration-core'
+    // 3. 【重点】数据库核心包 (加上这两行，你的红字就会消失！)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'com.mysql:mysql-connector-j'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'

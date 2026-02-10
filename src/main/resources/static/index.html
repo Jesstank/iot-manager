@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>IoT 智能监控中心</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        h1 { color: #333; text-align: center; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #007bff; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        .status-box { text-align: center; margin-bottom: 20px; }
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🌡️ 实时环境监控数据</h1>
+
+    <div class="status-box">
+        <button onclick="loadData()">🔄 刷新数据</button>
+        <span id="loading" style="display:none; margin-left: 10px; color: #666;">加载中...</span>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>设备频道 (Topic)</th>
+            <th>数据内容 (Payload)</th>
+            <th>接收时间</th>
+        </tr>
+        </thead>
+        <tbody id="data-table-body">
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // 这是核心逻辑：去后端拿数据
+    function loadData() {
+        document.getElementById('loading').style.display = 'inline';
+
+        // 1. 请求刚才我们写的 API
+        fetch('/api/data')
+            .then(response => response.json()) // 把结果转成 JSON
+            .then(data => {
+                const tableBody = document.getElementById('data-table-body');
+                tableBody.innerHTML = ''; // 先清空旧数据
+
+                // 2. 遍历每一条数据，生成表格行
+                data.forEach(item => {
+                    const row = `<tr>
+                        <td>${item.id}</td>
+                        <td>${item.topic}</td>
+                        <td>${item.payload}</td>
+                        <td>${item.receiveTime}</td>
+                    </tr>`;
+                    tableBody.innerHTML += row;
+                });
+                document.getElementById('loading').style.display = 'none';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("获取数据失败，请检查后端是否启动！");
+            });
+    }
+
+    // 打开页面时自动加载一次
+    loadData();
+
+    // 每 3 秒自动刷新一次（实时监控的感觉！）
+    setInterval(loadData, 3000);
+</script>
+
+</body>
+</html>
